@@ -881,7 +881,7 @@ I have covered the main concepts on how to reverse a USB HID device and control 
 
 [HidGlobal - Understanding Card Formats](https://www.hidglobal.com/sites/default/files/hid-understanding_card_data_formats-wp-en.pdf)
 
-[Hackaday - Talking USB from Python]
+[Hackaday - Talking USB from Python](newae.com/files/Hackaday_USSSSSBTalkingUSBFromPython_OFlynn.pdf)
 
 [EM4305 Datasheet](http://www.emmicroelectronic.com/sites/default/files/public/products/datasheets/4205-4305-ds-01_0.pdf)
 
