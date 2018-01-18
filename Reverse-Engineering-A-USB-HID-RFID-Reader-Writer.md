@@ -5,13 +5,12 @@ A couple of years ago I bought a very cheap Chinese USB HID 125Khz RFID Reader/W
 <p align="center"><img src="images/reader.JPG" width="348"></p>
 
 
-The device doesn't come with any software (you have too look for it on the web), and the only one that seems to be available (called IDRW V3) works only on Windows, and it doesn't have any kind of documentation:
-Anyway, the tool is very straightforward and both things work pretty well; I've used them several times to write *EM4305* tags without any problem. However, it was a pain to be stuck with Windows every time I needed to copy a tag; so I decided to analyze the communication protocol between the device and the PC and try to reverse it and create a tool that could work on Linux and MacOS.
+The device doesn't come with any software (you have too look for it on the web), and the only one that seems to be available (called IDRW V3) works only on Windows, and it doesn't have any kind of documentation. Anyway, the tool is very straightforward and both things work pretty well; I've used them several times to write *EM4305* tags without any problem. However, it was a pain to be stuck with Windows every time I needed to copy a tag; so I decided to analyze the communication protocol between the device and the PC and try to reverse it and create a tool that could work on Linux and MacOS.
 
 
 ## The device
 
-There are several similar devices like this one, some of them can only read tags and they work like USB HID Keyboards, and some others can read/write and work as a *USB to UART Bridge*. The one I have is recognized as a USB HID-Compliant Device and it does not behave as a keyboard. You can see some pictures below:
+There are several similar devices like this one, some of them can only read tags and they work like USB HID Keyboards, and some others can read/write and work as a *USB to UART Bridge*. The one I have is recognized as a USB HID-Compliant Device but it does not behave as a keyboard. You can see some pictures below:
 
 <p align="center"><img src="images/top.jpg" width="348"> <img src="images/bottom.jpg" width="163"></p>
 
@@ -38,14 +37,15 @@ So, summarizing:
 
 #### Recognition
 
-When you first plug the device the LED starts to blink from red to green, until it gets stuck in red and at that point you should hear a double BEEP; that means the device is ready to be used. No drivers are needed to be installed, *IDRW V3* Tool will communicate directly with the reader as HID-compliant device.
+When you first plug the device the LED starts to blink from red to green, until it gets stuck in red and at that point you should hear a double beep; that means the device is ready to be used. No drivers are needed to be installed, *IDRW V3* Tool will communicate directly with the reader as HID-compliant device.
 
 ### Linux setup
 
 For connivance I will use a Raspberry Pi (with Raspbian installed) that I already had connected to my router, and I will work remotely over SSH from my Mac; but you should be able to reproduce the same behavior from other Linux distributions and even using a Virtual Machine.
 
-When you first plug the device on a Linux machine it starts to blink just like it does on Windows, but it stays in that state forever. That seems to be related on how Linux and Windows enumerate the USB devices, it looks like Linux doesn't automatically try to get the Device HID Descriptor as Windows does. 
-**Important**: I suggest to read [Device Class Definition for Human Interface Devices (HID) document](http://www.usb.org/developers/hidpage/HID1_11.pdf) before going on. That document will give a very detailed information about how HID devices work. Another useful reading is [USB in a NutShell by Beyond Logic](http://www.beyondlogic.org/usbnutshell/usb1.shtml).
+When you first plug the device on a Linux machine it starts to blink just like it does on Windows, but it stays in that state forever. That seems to be related on how Linux and Windows enumerate the USB devices, it looks like Linux doesn't automatically try to get the Device HID Descriptor as Windows does.
+
+**Important**: I suggest to read [Device Class Definition for Human Interface Devices (HID) document](http://www.usb.org/developers/hidpage/HID1_11.pdf) before going on. That document will give you a very detailed information about how HID devices work. Another useful reading is [USB in a NutShell by Beyond Logic](http://www.beyondlogic.org/usbnutshell/usb1.shtml).
 
 So, let's see what `lsusb` says:
 
@@ -136,7 +136,7 @@ Device Status:     0x0000
   (Bus Powered)
 ```
 
-Now we got all the device information and the HID Descriptors, and after 1 or 2 seconds you will hear a double BEEP, and the LED will change to red; the device should be ready to be used.
+Now we got all the device information and the HID Descriptors, and after 1 or 2 seconds you will hear a double beep, and the LED will change to red; the device should be ready to be used.
 
 It is important to notice from the above dump that the HID Descriptor states that there are two available Reports:
 
@@ -221,7 +221,7 @@ Data = 01 00 00 00 00 00 08 00 aa 00 03 25 00 00 26 bb
 
 #### A.1.2 - Second Request (Get Feature Report)
 
-Let's now move to the next capture:
+Let's now move on to the next capture:
 
 ![Wireshark capture - get_request 01](images/wireshark_read_get_request_01.png)
 
@@ -240,7 +240,7 @@ Those bytes marked in red looks very familiar:
 We got the tag id from the device, and we know how to read a tag without `IDRW V3` tool. Let's summarize the reading routine:
 
 
-**Reading Routine**:
+**Reading Routine**
 
 ```bash
 Control Transfer Set Request
@@ -264,7 +264,7 @@ If we look further in Wireshark we'll find another `Set_Request`:
 
 ![Wireshark capture - beep](images/wireshark_read_set_request_02_payload.png)
 
-When I first saw this I had no clue what it could be because I already had the tag uid and customer_id; anyway I wrote it down:
+When I first saw this I had no clue about what it could be because I already had the tag uid and customer_id, anyway I wrote it down:
 
 ```bash
 Control Transfer Set Request
@@ -278,7 +278,7 @@ Data = 01 00 00 00 00 00 08 00 aa 00 03 89 01 01 8a bb
 
 This command will make sense very soon ;)
 
-Before going on with the Writing routing let's try to read a tag from Linux using some python code. We'll get back to this later.
+Before going on with the Writing routing let's try to read a tag from Linux using some Python code. We'll get back to this later.
 
 
 ## USB access from Python
@@ -411,7 +411,7 @@ We got our tag's ids!
 0x499602d2 --> 1234567890
 ```
 
-But the device did not emit any beep. Maybe that extra `Set_Request` after the reading was the command for a BEEP? Let's try that out:
+But the device did not emit any beep. Maybe that extra `Set_Request` after the reading was the command for a beep? Let's try that out:
 
 ```python
 import usb.core
@@ -438,12 +438,13 @@ def beep(dev):
     # Write to Feature Report 1
     return  dev.ctrl_transfer(0x21, 0x09, 0x0301, 0, buff)
 
+dev = usb.core.find(idVendor=0xffff, idProduct=0x0035)
 beep(dev)
 ```
 
 Run it again and you will get the BEEP ;)
 
-So far so good, we have reversed the reading and beep routines and replicated them using python on a Linux machine. Now let's see if we can write a tag, for that we are going back to Wireshark.
+So far so good, we have reversed the reading and beep routines and replicated them using Python on a Linux machine. Now let's see if we can write a tag, for that we are going back to Wireshark.
 
 ### A.2 - Capturing a `Write Tag` operation
 
@@ -484,7 +485,7 @@ The tool now sends the payload containing the tag's id:
 
 After that there is another `Get_Request` that might be for verification, and then a final `Set_Request` for the beep. So, the writing routine (for 77:1234567890) could be summarized like this:
 
-**Writing Routine**:
+**Writing Routine**
 
 ```bash
 Control Transfer Set Request
@@ -597,7 +598,7 @@ ret = writeTag(dev, 77, 1234567890)
 print arrayToHexString(ret)
 ```
 
-The only "tricky" part could be this:
+The only "tricky" part might be this:
 
 ```python
 id_data = [cid] + [ord(x) for x in list(struct.pack('>I', uid))]
@@ -639,7 +640,7 @@ ret = writeTag(dev, 11, 12345)
 $ sudo python write.py
 
 0x3 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x2 0x0 0x2 0x0 0x80 0x82 0x3
-cid + uid bytes: 0xb 0x0 0x0 0x30 0x39
+id data: 0xb 0x0 0x0 0x30 0x39
 0x3 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x2 0x0 0x2 0x1 0x85 0x86 0x3
 0x3 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x2 0x0 0x2 0x1 0x85 0x86 0x3
 ```
@@ -719,7 +720,7 @@ So, basically they are "XORing" every byte using an initial value of 0xb9:
 0xb9 XOR cid XOR uid_b3 uid_b2 uid_b1 uid_b0
 ```
 
-Let's check with `77:1234567890` and ipython:
+Let's check with `77:1234567890` and IPython:
 
 ```bash
 ➜  ~ ipython
@@ -733,12 +734,12 @@ Out[1]: '0xfb'
 
 It is correct, `0xfb` was the number I was hard-coding into payload byte 0x25 when writing `77:1234567890`.
 
-This is a very common procedure called [Cyclic redundancy check](https://en.wikipedia.org/wiki/Cyclic_redundancy_check). It is a simple technique to check that the data we are sending hasn't got corrupted in the way. So, the device will get `77:1234567890` and `0xfb`; it will calculate the CRC and compare it against `0xfb`, if they don't match it will abort the operation.
+This is a very common procedure called [Cyclic redundancy check](https://en.wikipedia.org/wiki/Cyclic_redundancy_check). It is a simple technique to check that the data we are sending hasn't got corrupted on the way. So, the device will get `77:1234567890` and `0xfb`; it will calculate the CRC sum and compare it against `0xfb`, if they don't match it will abort the operation.
 
-Let's write a CRC calculation function to replace the hard-coded value:
+Let's write a CRC sum calculation function to replace the hard-coded value:
 
 ```python
-def calculateCRC(payload, init_val=0xb9):
+def calculateCRCSum(payload, init_val=0xb9):
 	tmp = init_val
 	for x in payload:
 		tmp = tmp ^ x 
@@ -755,7 +756,7 @@ import struct
 def arrayToHexString(input):
     return ' '.join([hex(x) for x in input])
 
-def calculateCRC(payload, init_val=0xb9):
+def calculateCRCSum(payload, init_val=0xb9):
     tmp = init_val
     for x in payload:
         tmp = tmp ^ x 
@@ -805,7 +806,7 @@ def writeTag(dev, cid, uid):
     buff[0x13] = id_data[3]
     buff[0x14] = id_data[4]
     buff[0x15] = 0x80
-    buff[0x25] = calculateCRC(id_data)
+    buff[0x25] = calculateCRCSum(id_data)
     buff[0x26] = 0xbb
 
     dev.ctrl_transfer(0x21, 0x09, 0x0301, 0, buff)
@@ -824,7 +825,7 @@ print arrayToHexString(ret)
 
 ## Bonus - Reversing IDRW V3 Tool
 
-This should be quick. I was wondering if all the readers/writers like mine have the same vid:pid (0xffff:0x0035), and that `IDRW V3` tool recognizes the device by those ids or using some other complex technique; so I could not help to disassemble the tool and have a look at it. The tool has 3 binary files (one .exe and two .dll), and they are very tiny; so spotting the routine that opens the device should not be difficult. My first guess would be to look for two consecutive "pushes" to the stack, containing `0xffff` and `0x0035` before some call. Let's disassemble `USB.dll`:
+This should be quick. I was wondering if all the readers/writers like mine have the same vid:pid (0xffff:0x0035), and that `IDRW V3` tool always recognizes the device by those ids, or using some other technique; so I could not help to disassemble the tool and have a look at it. The tool has 3 binary files (one .exe and two .dll), and they are very tiny; so spotting the routine that opens the device should not be difficult. My first guess would be to look for two consecutive "pushes" to the stack, containing `0xffff` and `0x0035` before some call. Let's disassemble `USB.dll`:
 
 ```bash
 objdump -print-imm-hex  -d USB.dll > usb_dll_dump.asm
@@ -858,7 +859,7 @@ USB.dll:    file format COFF-i386
  ```
 
 This piece of code moves 0xffff and 0x0035 to a memory block pointed by EAX register. If you edit the file with some hex editor, look for `66 c7 40 04 35 00` sequence and change the 35 for a 34 (for example), and then run the tool, you will notice that the reading mechanism no longer works; the tool cannot find the device.
-So, from this quick test I can be almost certain that the recognition is made using the unique `vid:pid` combination.
+So, from this quick test I can be almost certain that the recognition is made using the unique `vid:pid` combination, and that all the devices like mine around there must have the same `vid:pid`.
 
 
 ## Final notes
@@ -870,7 +871,7 @@ There is also a CRC byte included in the response of a read operation:
 The initial value for that CRC is not the same as the one for the writing operation, and I leave it to the reader to discover it.
 
 
-I have covered the main concepts on how to reverse a USB HID device and control it from Linux using python. From this point, writing a cross-platform tool to fully control this Device (support T5577, continuous reading, write verification, etc.) should be straightforward.
+I have covered the main concepts on how to reverse a USB HID device and control it from Linux using Python. From this point, writing a cross-platform tool to fully control this Device (support T5577, continuous reading, write verification, etc.) should be straightforward.
 
 
 ## References
