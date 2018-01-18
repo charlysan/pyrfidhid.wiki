@@ -374,7 +374,7 @@ def readTag(dev):
     	raise ValueError('Communication Error.')
 
     # Read from Feature Report 2
-    return dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, 256)
+    return dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, BUFFER_SIZE)
 
 dev = usb.core.find(idVendor=0xffff, idProduct=0x0035)
 ret = readTag(dev)
@@ -558,7 +558,7 @@ def writeTag(dev, cid, uid):
         raise ValueError('Communication Error.')
 
     # Read from Feature Report 2    
-    ret = dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, 256)
+    ret = dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, BUFFER_SIZE)
     print arrayToHexString(ret)
 
     buff = [0x00] * BUFFER_SIZE
@@ -587,7 +587,7 @@ def writeTag(dev, cid, uid):
     dev.ctrl_transfer(0x21, 0x09, 0x0301, 0, buff)
 
     # Read from Feature Report 2    
-    ret = dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, 256)
+    ret = dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, BUFFER_SIZE)
     print arrayToHexString(ret)
 
     return ret
@@ -720,7 +720,7 @@ So, basically they are "XORing" every byte using an initial value of 0xb9:
 0xb9 XOR cid XOR uid_b3 uid_b2 uid_b1 uid_b0
 ```
 
-Let's check with `77:1234567890` and IPython:
+Let's check it with IPython using `77:1234567890`:
 
 ```bash
 ➜  ~ ipython
@@ -812,7 +812,7 @@ def writeTag(dev, cid, uid):
     dev.ctrl_transfer(0x21, 0x09, 0x0301, 0, buff)
 
     # Read from Feature Report 2    
-    ret = dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, 256)
+    ret = dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, BUFFER_SIZE)
     print arrayToHexString(ret)
 
     return ret
