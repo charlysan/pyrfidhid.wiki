@@ -823,6 +823,9 @@ ret = writeTag(dev, 77, 1234567890)
 print arrayToHexString(ret)
 ```
 
+Now you should be able to successfully write any CID/UID combination.
+
+
 ## Bonus - Reversing IDRW V3 Tool
 
 This should be quick. I was wondering if all the readers/writers like mine have the same vid:pid (0xffff:0x0035), and that `IDRW V3` tool always recognizes the device by those ids, or using some other technique; so I could not help to disassemble the tool and have a look at it. The tool has 3 binary files (one .exe and two .dll), and they are very tiny; so spotting the routine that opens the device should not be difficult. My first guess would be to look for two consecutive "pushes" to the stack, containing `0xffff` and `0x0035` before some call. Let's disassemble `USB.dll`:
