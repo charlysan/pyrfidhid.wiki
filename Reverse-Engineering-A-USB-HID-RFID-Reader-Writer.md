@@ -230,7 +230,7 @@ This time the tool issues a `Get_Request` operation for `Feature Report 2`. Let'
 ![Wireshark capture - get_request 01 payload](images/wireshark_read_get_request_01_payload.png)
 
 
-Those bytes marked in red looks very familiar:
+Those bytes marked in red look very familiar:
 
 ```bash
 0x4d --> 77
