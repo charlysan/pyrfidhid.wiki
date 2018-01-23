@@ -37,7 +37,7 @@ So, summarizing:
 
 #### Recognition
 
-When you first plug the device the LED starts to blink from red to green, until it gets stuck in red and at that point you should hear a double beep; that means the device is ready to be used. No drivers are needed to be installed, *IDRW V3* Tool will communicate directly with the reader as HID-compliant device.
+When you first plug the device the LED starts to blink from red to green, until it gets stuck in red and at that point you should hear a double beep; that means the device is ready to be used. No drivers are needed to be installed, *IDRW V3* Tool will communicate directly with the reader as a HID-compliant device.
 
 ### Linux setup
 
@@ -389,7 +389,7 @@ $ sudo python test.py
 array('B', [3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 6, 0, 77, 73, 150, 2, 210, 68, 3])
 ```
 
-Let's print that in hex adding this function:
+Let's print that in hex by adding this function:
 
 ```python
 def arrayToHexString(input):
@@ -608,6 +608,13 @@ id_data = [cid] + [ord(x) for x in list(struct.pack('>I', uid))]
 
 ```bash
 [0x4d 0x49 0x96 0x02 0xd2]
+```
+
+*Note*: the above works in `Python 2.7`, for `Python 3` `list()` function returns integers, so you don't need to call `ord()`:
+
+```python
+# python 3
+id_data = [cid] + list(struct.pack('>I', uid))
 ```
 
 Let's execute it and see what happens (I've previously written the tag with a different uid using IDRW V3 tool):
