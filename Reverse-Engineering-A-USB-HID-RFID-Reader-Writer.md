@@ -355,7 +355,7 @@ It works. We can connect to the device and get some info. As we can see there is
 import usb.core
 import usb.control
 
-def readTag(dev):
+def read_tag(dev):
     BUFFER_SIZE = 256
     buff = [0x00] * BUFFER_SIZE
 
@@ -377,7 +377,7 @@ def readTag(dev):
     return dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, BUFFER_SIZE)
 
 dev = usb.core.find(idVendor=0xffff, idProduct=0x0035)
-ret = readTag(dev)
+ret = read_tag(dev)
 print ret
 ```
 
@@ -392,10 +392,10 @@ array('B', [3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 6, 0, 77, 73, 150, 2, 210, 68, 3])
 Let's print that in hex by adding this function:
 
 ```python
-def arrayToHexString(input):
+def array_to_hex_string(input):
     return ' '.join([hex(x) for x in input])
 
-print arrayToHexString(ret)
+print array_to_hex_string(ret)
 ```
 
 ```bash
@@ -416,9 +416,6 @@ But the device did not emit any beep. Maybe that extra `Set_Request` after the r
 ```python
 import usb.core
 import usb.control
-
-def arrayToHexString(input):
-    return ' '.join([hex(x) for x in input])
 
 def beep(dev):
     BUFFER_SIZE = 256
@@ -534,10 +531,10 @@ import usb.core
 import usb.control
 import struct
 
-def arrayToHexString(input):
+def array_to_hex_string(input):
     return ' '.join([hex(x) for x in input])
 
-def writeTag(dev, cid, uid):
+def write_tag(dev, cid, uid):
     BUFFER_SIZE = 256 
     buff = [0x00] * BUFFER_SIZE
 
@@ -559,12 +556,12 @@ def writeTag(dev, cid, uid):
 
     # Read from Feature Report 2    
     ret = dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, BUFFER_SIZE)
-    print arrayToHexString(ret)
+    print array_to_hex_string(ret)
 
     buff = [0x00] * BUFFER_SIZE
 
     id_data = [cid] + [ord(x) for x in list(struct.pack('>I', uid))]
-    print 'id data: ' + arrayToHexString(id_data)
+    print 'id data: ' + array_to_hex_string(id_data)
 
     # Payload containing uid and customer_id
     buff[0x00] = 0x01
@@ -588,14 +585,14 @@ def writeTag(dev, cid, uid):
 
     # Read from Feature Report 2    
     ret = dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, BUFFER_SIZE)
-    print arrayToHexString(ret)
+    print array_to_hex_string(ret)
 
     return ret
 
 dev = usb.core.find(idVendor=0xffff, idProduct=0x0035)
 
-ret = writeTag(dev, 77, 1234567890)
-print arrayToHexString(ret)
+ret = write_tag(dev, 77, 1234567890)
+print array_to_hex_string(ret)
 ```
 
 The only "tricky" part might be this:
@@ -637,10 +634,10 @@ $ sudo python read.py
 
 It worked!
 
-Let's try another cid/uid combination. I will change the `writeTag()` calling line to this:
+Let's try another cid/uid combination. I will change the `write_tag()` calling line to this:
 
 ```python
-ret = writeTag(dev, 11, 12345)
+ret = write_tag(dev, 11, 12345)
 ```
 
 ```bash
@@ -661,7 +658,7 @@ $ sudo python read.py
 ```
 
 
-It still has `77:1234567890`. The last write didn't work. We are missing something...
+It still has `77:1234567890`. The last write operation didn't work. We are missing something...
 
 #### A.2.4 - CRC Check
 
@@ -746,7 +743,7 @@ This is a very common procedure called [Cyclic redundancy check](https://en.wiki
 Let's write a CRC sum calculation function to replace the hard-coded value:
 
 ```python
-def calculateCRCSum(payload, init_val=0xb9):
+def calculate_crc_sum(payload, init_val=0xb9):
 	tmp = init_val
 	for x in payload:
 		tmp = tmp ^ x 
@@ -760,16 +757,16 @@ import usb.core
 import usb.control
 import struct
 
-def arrayToHexString(input):
+def array_to_hex_string(input):
     return ' '.join([hex(x) for x in input])
 
-def calculateCRCSum(payload, init_val=0xb9):
+def calculate_crc_sum(payload, init_val=0xb9):
     tmp = init_val
     for x in payload:
         tmp = tmp ^ x 
     return tmp    
 
-def writeTag(dev, cid, uid):
+def write_tag(dev, cid, uid):
     BUFFER_SIZE = 256 
     buff = [0x00] * BUFFER_SIZE
 
@@ -791,12 +788,12 @@ def writeTag(dev, cid, uid):
 
     # Read from Feature Report 2    
     ret = dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, 256)
-    print arrayToHexString(ret)
+    print array_to_hex_string(ret)
 
     buff = [0x00] * BUFFER_SIZE
 
     id_data = [cid] + [ord(x) for x in list(struct.pack('>I', uid))]
-    print 'id data: ' + arrayToHexString(id_data)
+    print 'id data: ' + array_to_hex_string(id_data)
 
     # Payload containing uid, customer_id and CRC
     buff[0x00] = 0x01
@@ -813,21 +810,21 @@ def writeTag(dev, cid, uid):
     buff[0x13] = id_data[3]
     buff[0x14] = id_data[4]
     buff[0x15] = 0x80
-    buff[0x25] = calculateCRCSum(id_data)
+    buff[0x25] = calculate_crc_sum(id_data)
     buff[0x26] = 0xbb
 
     dev.ctrl_transfer(0x21, 0x09, 0x0301, 0, buff)
 
     # Read from Feature Report 2    
     ret = dev.ctrl_transfer(0xa1, 0x01, 0x0302, 0, BUFFER_SIZE)
-    print arrayToHexString(ret)
+    print array_to_hex_string(ret)
 
     return ret
 
 dev = usb.core.find(idVendor=0xffff, idProduct=0x0035)
 
-ret = writeTag(dev, 77, 1234567890)
-print arrayToHexString(ret)
+ret = write_tag(dev, 77, 1234567890)
+print array_to_hex_string(ret)
 ```
 
 Now you should be able to successfully write any CID/UID combination.
