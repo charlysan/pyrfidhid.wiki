@@ -891,6 +891,8 @@ I have covered the main concepts on how to reverse a USB HID device and control 
 
 [Hackaday - Talking USB from Python](newae.com/files/Hackaday_USSSSSBTalkingUSBFromPython_OFlynn.pdf)
 
+[EM4100 Datasheet](http://www.smartstripe.com/wp-content/uploads/2012/10/EM4100.pdf)
+
 [EM4305 Datasheet](http://www.emmicroelectronic.com/sites/default/files/public/products/datasheets/4205-4305-ds-01_0.pdf)
 
 [Atmel T5577 Datasheet](http://www.xccrfid.com/uploadfile/downloads/T5577.pdf)
