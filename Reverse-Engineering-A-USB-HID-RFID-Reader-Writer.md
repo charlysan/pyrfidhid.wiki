@@ -660,7 +660,7 @@ $ sudo python read.py
 
 It still has `77:1234567890`. The last write operation didn't work. We are missing something...
 
-#### A.2.4 - CRC Check
+#### A.2.4 - CRC
 
 To find out what was going on I went back to Windows and start writing different `cid/uid` combinations and I discovered something:
 
