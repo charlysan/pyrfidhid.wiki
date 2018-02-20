@@ -865,8 +865,8 @@ USB.dll:    file format COFF-i386
 
  ```
 
-This piece of code moves 0xffff and 0x0035 to a memory block pointed by EAX register. If you edit the file with some hex editor, look for `66 c7 40 04 35 00` sequence and change the 35 for a 34 (for example), and then run the tool, you will notice that the reading mechanism no longer works; the tool cannot find the device.
-So, from this quick test I can be almost certain that the recognition is made using the unique `vid:pid` combination, and that all the devices like mine around there must have the same `vid:pid`.
+This piece of code moves 0xffff and 0x0035 to a memory block pointed by EAX register. If you edit the file with some hex editor, look for `66 c7 40 04 35 00` sequence and change the 35 for a 34 (for example), and then run the tool, you will notice that the reading mechanism no longer works; the tool cannot find the device. In addition, if you follow the call reference for address `10001010h` you will notice that there are no other fall-backs.
+So, from this quick test I can be almost certain that the recognition is made using that unique `vid:pid` combination, and that all the devices like mine around there that works with `IDRW V3` tool must have the same `vid:pid`.
 
 
 ## Final notes
