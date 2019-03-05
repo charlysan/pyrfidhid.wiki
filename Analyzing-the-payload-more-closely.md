@@ -169,8 +169,11 @@ Response Data: 03 00 00 00 00 00 00 00 02 00 02 00 80 82 03
 The above includes a **write** command and a **beep** command, and summarizing it does the following:
 
 1 - Set feature report 1 (beep command)
+
 2 - Read from feature report 2
+
 3 - Set feature report 1 (write command)
+
 4 - Read from feature report 2
 
 *#2* and *#4* returns the following sequence of bytes:
@@ -183,7 +186,7 @@ And if you set feature report 1 containing and invalid CRC you will get this res
 03 00 00 00 00 00 00 00 02 00 02 00 8F 8C 03
 ```
 
-So, we could iterate through every possible 1 byte length command and check for value at position 12:
+So, we could iterate through every possible 1 byte length command and check the value at position 12:
 
 ```python
 for cmd in range (0x00,0xff):
