@@ -189,10 +189,30 @@ And if you set feature report 1 containing an invalid CRC you will get this resp
 So, we could iterate through every possible 1 byte length command and check the value at position 12:
 
 ```python
-for cmd in range (0x00,0xff):
-        payload = [0x00] * 0x03  # Set data length to 3
-        payload[0x01] = 0x01
-        payload[0x02] = 0x01
+from rfidhid.usb_hid import HID
+from rfidhid.core import RfidHid
+from time import sleep
+
+def main():
+    try:
+        # Try to open RFID device using default vid:pid (ffff:0035)
+        rfid = RfidHid()
+    except Exception as e:
+        print(e)
+        exit()
+
+    # Initialize device
+    print('Initializing device...')
+    rfid.init()
+    sleep(2)
+    
+    cmds = []
+
+    payload = [0x00] * 0x03 # Set length to 3
+    payload[0x01] = 0x01
+    payload[0x02] = 0x01
+
+    for cmd in range (0x00,0xff):
         payload[0x00] = cmd 
         buff = rfid._initialize_write_buffer(payload)
 
@@ -206,15 +226,18 @@ for cmd in range (0x00,0xff):
         response = rfid.hid.get_feature_report(2, rfid.BUFFER_SIZE).tolist()
         cmd_found = ""
 
-        if response[12] != 0x8F :
+        if response[12] != 143 :
             cmd_found = "CMD FOUND! " + hex(cmd)
             cmds.append(cmd)
 
         print('CMD: ' + hex(cmd) + ' response: ' + str(response) + ' ' + cmd_found)
         sleep(0.02)
-    
+
     print('Found ' + str(len(cmds)) + ' commands:')
     print([hex(x) for x in cmds])
+
+if __name__ == "__main__": 
+    main()
 ```
 
 The execution of the above script returns these results:
@@ -236,16 +259,3 @@ The beep payload data looks like this:
 ```
 
 First value is the command, and the other two are parameters. So, we could expect that changing those parameters would affect the beep (e.g. length, repetition). Using a similar approach as the one used for trying to find available commands, we could iterate through every possible parameters combination. I have already tried that, but I didn't get any different result (just one short beep). 
-
-
-
-
-
-
-
-
-
-
-
-
-
