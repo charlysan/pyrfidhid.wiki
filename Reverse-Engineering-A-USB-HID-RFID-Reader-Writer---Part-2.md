@@ -1,4 +1,4 @@
-## Part 2 - Analyzing the payload more closely
+## Analyzing the payload more closely
 
 ### SOM/EOM and Length
 
