@@ -2,7 +2,7 @@
 
 ### SOM/EOM and Length
 
-In the [first part](Reverse-Engineering-A-USB-HID-RFID-Reader-Writer.md) we captured the following payloads:
+In the [first part](Reverse-Engineering-A-USB-HID-RFID-Reader-Writer---Part-1) we captured the following payloads:
 
 Read operation
 
@@ -128,7 +128,7 @@ CRC = 0x03 ^ 0x25  = 0x26
 
 ### Trying to find commands using brute force
 
-Now that we know how to properly calculate the CRC for any payload data, we could try to send to the device all the possible commands (1 byte) and check for the expected response. Let's use the writing routine explained in [first part](Reverse-Engineering-A-USB-HID-RFID-Reader-Writer.md) as an example:
+Now that we know how to properly calculate the CRC for any payload data, we could try to send to the device all the possible commands (1 byte) and check for the expected response. Let's use the writing routine explained in [first part](Reverse-Engineering-A-USB-HID-RFID-Reader-Writer---Part-1) as an example:
 
 ```
 Control Transfer Set Request
@@ -181,7 +181,7 @@ The above includes a **write** command and a **beep** command, and summarizing i
 03 00 00 00 00 00 00 00 02 00 02 00 80 82 03
 ```
 
-And if you set feature report 1 containing and invalid CRC you will get this response:
+And if you set feature report 1 containing an invalid CRC you will get this response:
 ```
 03 00 00 00 00 00 00 00 02 00 02 00 8F 8C 03
 ```
