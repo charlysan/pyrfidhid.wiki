@@ -224,12 +224,12 @@ Found 3 commands:
 ['0x21', '0x25', '0x89']
 ```
 
-So, it looks like there are no other supported commands available (at least in my device)
+So, it looks like there are no other supported commands available (at least for my device)
 
 
 #### Trying different command parameters combinations
 
-The beep payload data looked like this:
+The beep payload data looks like this:
 
 ```
 [89 01 01]
